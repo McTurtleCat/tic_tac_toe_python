@@ -358,19 +358,8 @@ def main():
 
     print("Tic tac toe game")
 
-    board = Board()  # Create a new board
-
-    RandNumber = random.randint(1,2)
-
-    winX = board.GameWin(Square.X)
-    winO = board.GameWin(Square.O)
-    Draw = board.Draw()
-
-    Index = 0
-
-    GameMode = int(input("What game mode do you want to play if Player vs Player enter 1, if Player vs Computer enter 2, if Computer vs Computer (spectating) enter 3: "))
-
-        
+    board = Board()
+ 
     def PlayPlayer():
         row,col = Player.CheckSquare(board)
 
@@ -400,7 +389,43 @@ def main():
 
         return winX, winO, Draw
 
-    while winX == False and winO == False and Draw == False and Index <= 9:
+    def PlayAgain():
+
+        PlayAgain = input("Do you want to play again (yes or no)").upper()
+
+        if PlayAgain == "YES" or PlayAgain == "Y":
+            Restart = True
+
+        while PlayAgain != "YES" and PlayAgain != "Y":
+            
+            PlayAgain = input("Do you want to play again (yes or no)").upper()
+            
+            if PlayAgain == "YES" or PlayAgain == "Y":
+                Restart = True
+
+        return Restart
+
+    def GameStart():
+        board.Squares = [Square.EMPTY] * board.NumOfSquares
+        
+        RandNumber = random.randint(1,2)
+        
+        winX = board.GameWin(Square.X)
+        winO = board.GameWin(Square.O)
+        Draw = board.Draw()
+        
+        Index = 0
+        
+        Restart = True
+        
+        GameMode = int(input("What game mode do you want to play if Player vs Player enter 1, if Player vs Computer enter 2, if Computer vs Computer (spectating) enter 3: "))
+
+        return RandNumber, winX, winO, Draw, Index, Restart, GameMode
+
+    RandNumber, winX, winO, Draw, Index, Restart, GameMode = GameStart()
+        
+
+    while winX == False and winO == False and Draw == False and Index <= 9 and Restart == True:
         
         Letter, RandNumber = Player.Turn (RandNumber)
 
@@ -429,6 +454,14 @@ def main():
         
         Index += 1
 
+        if winX == True or winO == True or Draw == True:
+            Restart = PlayAgain()
+
+            if Restart == True:
+                RandNumber, winX, winO, Draw, Index, Restart, GameMode = GameStart()
+
+
+    print("Thank you for playing")
 
 # Entry point for the program, if run as a script
 if __name__ == "__main__":
