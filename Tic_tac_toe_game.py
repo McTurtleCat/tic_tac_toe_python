@@ -66,7 +66,7 @@ class Board:
             square (Square): Current state of the specified board position.
         '''
 
-        SquareListPosition = self.ListIndex(col, row)
+        SquareListPosition = self.ListIndex(row, col) # Fixed: row, col order
         self.Squares[SquareListPosition] = square
 
 
@@ -82,7 +82,7 @@ class Board:
             Square: Current state of the specified board position.
         '''
 
-        SquareListPosition = self.ListIndex(col, row)
+        SquareListPosition = self.ListIndex(row, col) # Fixed: row, col order
 
         return self.Squares[SquareListPosition] 
 
@@ -90,10 +90,10 @@ class Board:
         '''
         Check the board to determine whether the specified square has a winning position. 
         A winning position is one where one of the following is true:
-                  * a row where all the squares in the row are the same
-                  * a column where all the squares in the column are the same
-                  * or a diagonal from the top left to bottom right
-                  * or a diagonal from the top right to bottom left
+- a row where all the squares in the row are the same
+- a column where all the squares in the column are the same
+- or a diagonal from the top left to bottom right
+- or a diagonal from the top right to bottom left
 
         Args:
             square (Square): Current state of the specified board position.
@@ -235,6 +235,8 @@ class Player:
         
             row = Player.LetterToRow(SquareInput)
         
+            if row == -1 or col == -1:
+                continue
         
             SquareState = board.GetSquare(row, col)
             
@@ -308,17 +310,18 @@ class Player:
             row (int): Vertical position of the board square (0 based).
         '''
 
-        if SquareInput[1] == "L":
+        if SquareInput[0] == "T":
             row = 0
                                     
-        elif SquareInput[1] == "C":
+        elif SquareInput[0] == "M":
             row = 1
                                     
-        elif SquareInput[1] == "R":
+        elif SquareInput[0] == "B":
             row = 2
 
         else:
-            print("Invaded row, please start with T, M or B.")
+            print("Invalid row, please start with T, M or B.")
+            row = -1
 
         return row
 
@@ -334,134 +337,108 @@ class Player:
             col (int): horizontal position of the board square (0 based).
         '''
 
-        if SquareInput[0] == "T":
+        if SquareInput[1] == "L":
             col = 0
                 
-        elif SquareInput[0] == "M":
+        elif SquareInput[1] == "C":
             col = 1
                 
-        elif SquareInput[0] == "B":
+        elif SquareInput[1] == "R":
             col = 2
 
         else:
-            print("Invaded column, please end with L, C or R.")
+            print("Invalid column, please end with L, C or R.")
+            col = -1 
 
         return col
 
-
-
-
-def main():
-    '''
-    Run the board tests
-    '''
-
-    print("Tic tac toe game")
-
-    board = Board()
+class PlayingGame:
+    def __init__(self):
  
-    def PlayPlayer():
-        row,col = Player.CheckSquare(board)
+        print("Tic tac toe game")
 
+        self.board = Board()
+ 
+    def PlayPlayer(self):
+        row, col = Player.CheckSquare(self.board)
         return row, col
 
-
-    def PlayComputer():
-        row,col = Player.Computer(board)
-
+    def PlayComputer(self):
+        row, col = Player.Computer(self.board)
         return row, col
 
-
-    def GameOver(winX, winO, Draw):
-
+    def GameOver(self, winX, winO, Draw, board):
         winX = board.GameWin(Square.X)
         winO = board.GameWin(Square.O)
         Draw = board.Draw()
 
         if winX == True:
-            print ("Player X has won")
-
+            print("Player X has won")
         elif winO == True:
-            print ("Player O has won")
-
+            print("Player O has won")
         elif Draw == True:
-            print ("The game is a draw")
+            print("The game is a draw")
 
         return winX, winO, Draw
 
-    def PlayAgain():
+    def PlayAgain(self):
+        Restart = False
+        PlayInput = input("Do you want to play again (yes or no): ").upper()
 
-        PlayAgain = input("Do you want to play again (yes or no)").upper()
-
-        if PlayAgain == "YES" or PlayAgain == "Y":
+        while PlayInput != "YES" and PlayInput != "Y" and PlayInput != "NO" and PlayInput != "N":
+            PlayInput = input("Do you want to play again (yes or no): ").upper()
+            
+        if PlayInput == "YES" or PlayInput == "Y":
             Restart = True
-
-        while PlayAgain != "YES" and PlayAgain != "Y":
-            
-            PlayAgain = input("Do you want to play again (yes or no)").upper()
-            
-            if PlayAgain == "YES" or PlayAgain == "Y":
-                Restart = True
 
         return Restart
 
-    def GameStart():
+    def GameStart(self, board):
         board.Squares = [Square.EMPTY] * board.NumOfSquares
-        
-        RandNumber = random.randint(1,2)
-        
+        RandNumber = random.randint(1, 2)
         winX = board.GameWin(Square.X)
         winO = board.GameWin(Square.O)
         Draw = board.Draw()
-        
         Index = 0
-        
         Restart = True
-        
-        GameMode = int(input("What game mode do you want to play if Player vs Player enter 1, if Player vs Computer enter 2, if Computer vs Computer (spectating) enter 3: "))
+        GameMode = int(input("What game mode do you want to play? Player vs Player enter 1, Player vs Computer enter 2, Computer vs Computer enter 3: "))
 
         return RandNumber, winX, winO, Draw, Index, Restart, GameMode
 
-    RandNumber, winX, winO, Draw, Index, Restart, GameMode = GameStart()
+
+    def GameMain(self):
+
+        RandNumber, winX, winO, Draw, Index, Restart, GameMode = self.GameStart(self.board)
+
+        while winX == False and winO == False and Draw == False and Index < 9 and Restart == True:
+            Letter, RandNumber = Player.Turn(RandNumber)
+
+            if GameMode == 1:
+                row, col = self.PlayPlayer()
+            elif GameMode == 2:
+                if Letter == Square.X:
+                    row, col = self.PlayPlayer()
+                else:
+                    row, col = self.PlayComputer()
+            elif GameMode == 3:
+                row, col = self.PlayComputer()
         
-
-    while winX == False and winO == False and Draw == False and Index <= 9 and Restart == True:
-        
-        Letter, RandNumber = Player.Turn (RandNumber)
-
-        if GameMode == 1:
-            row, col = PlayPlayer()
-
-        if GameMode == 2:
-            row,col = PlayPlayer()
-
-            Player.Move(board, Letter, row, col)
-
-            winX, winO, Draw = GameOver(winX, winO, Draw)
-                    
+            Player.Move(self.board, Letter, row, col) 
+            winX, winO, Draw = self.GameOver(winX, winO, Draw, self.board) 
             Index += 1
 
-            Letter, RandNumber = Player.Turn (RandNumber)
+            if winX == True or winO == True or Draw == True:
+                Restart = self.PlayAgain()
+                if Restart == True:
+                    RandNumber, winX, winO, Draw, Index, Restart, GameMode = self.GameStart(self.board)
 
-            row,col = PlayComputer()
-
-        if GameMode == 3:
-            row, col = PlayComputer()
-        
-        Player.Move(board, Letter, row, col)
-
-        winX, winO, Draw = GameOver(winX, winO, Draw)
-        
-        Index += 1
-
-        if winX == True or winO == True or Draw == True:
-            Restart = PlayAgain()
-
-            if Restart == True:
-                RandNumber, winX, winO, Draw, Index, Restart, GameMode = GameStart()
+        print("Thank you for playing") 
 
 
-    print("Thank you for playing")
+def main():
+
+    game = PlayingGame()
+    game.GameMain()
 
 # Entry point for the program, if run as a script
 if __name__ == "__main__":
