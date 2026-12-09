@@ -32,3 +32,9 @@ ul li a {
 ul li a:hover {
   background-color:coral;
 }
+
+header{
+    font-size: 60px;
+    color:blueviolet;
+    text-align: center;
+}
