@@ -353,6 +353,7 @@ class Player:
         return col
 
 class PlayingGame:
+
     def __init__(self):
  
         print("Tic tac toe game")
@@ -401,7 +402,11 @@ class PlayingGame:
         Draw = board.Draw()
         Index = 0
         Restart = True
+
         GameMode = int(input("What game mode do you want to play? Player vs Player enter 1, Player vs Computer enter 2, Computer vs Computer enter 3: "))
+
+        while GameMode != 1 and GameMode != 2 and GameMode != 3:
+            GameMode = int(input("please re-enter what game mode do you want to play? Player vs Player enter 1, Player vs Computer enter 2, Computer vs Computer enter 3: "))
 
         return RandNumber, winX, winO, Draw, Index, Restart, GameMode
 
