@@ -353,22 +353,64 @@ class Player:
         return col
 
 class PlayingGame:
+    """
+    Class managing the game loop, game modes, win/draw states, and restarts.
+
+    Attributes:
+        board (Board): The active game board instance.
+    """
 
     def __init__(self):
+        """
+        Initialize a new game session and create the game board.
+        """
  
         print("Tic tac toe game")
 
         self.board = Board()
  
     def PlayPlayer(self):
+        """
+        Player's turn (Human) to get valid row and column.
+
+        Returns:
+            - row (int): Vertical position of the board square (0-based).
+            - col (int): Horizontal position of the board square (0-based).
+        """
+
         row, col = Player.CheckSquare(self.board)
         return row, col
 
     def PlayComputer(self):
+        """
+        Computer player's turn to get random row and column.
+
+        Returns:
+            tuple: A tuple containing:
+                - row (int): Vertical position of the board square (0-based).
+                - col (int): Horizontal position of the board square (0-based).
+        """
+
         row, col = Player.Computer(self.board)
         return row, col
 
     def GameOver(self, winX, winO, Draw, board):
+        """
+        Check if either player has won or if the game has ended in a draw.
+
+        Args:
+            winX (bool): Current win status for Player X.
+            winO (bool): Current win status for Player O.
+            Draw (bool): Current draw status of the game.
+            board (Board): The active game board.
+
+        Returns:
+            updated booleans for (winX, winO, Draw).
+                -winX (bool): Current win status for Player X.
+                -winO (bool): Current win status for Player O.
+                -Draw (bool): Current draw status of the game.
+        """
+
         winX = board.GameWin(Square.X)
         winO = board.GameWin(Square.O)
         Draw = board.Draw()
@@ -383,6 +425,13 @@ class PlayingGame:
         return winX, winO, Draw
 
     def PlayAgain(self):
+        """
+        asks the user to decide whether to play another game.
+
+        Returns:
+            bool: True if the user wants to restart, False otherwise.
+        """
+
         Restart = False
         PlayInput = input("Do you want to play again (yes or no): ").upper()
 
@@ -395,6 +444,22 @@ class PlayingGame:
         return Restart
 
     def GameStart(self, board):
+        """
+        Reset the board and initialize game state variables and game mode.
+
+        Args:
+            board (Board): The board instance to reset.
+
+        Returns:
+            Initialized game variables (RandNumber, winX, winO, Draw, Index, Restart, GameMode).
+            -RandNumber (int): random number generated at the start and changed throughout to reflect the current turn.
+            -winX (bool): Current win status for Player X.
+            -winO (bool): Current win status for Player O.
+            -Draw (bool): Current draw status of the game.
+            -Restart (bool): Boolean keeping the main game loop active until the player exits (initialized to True).
+            -GameMode (int): The validated mode selected by the user (1: Player/Player 2:Player/Comp 3: Comp/Comp).
+        """
+         
         board.Squares = [Square.EMPTY] * board.NumOfSquares
         RandNumber = random.randint(1, 2)
         winX = board.GameWin(Square.X)
@@ -412,6 +477,9 @@ class PlayingGame:
 
 
     def GameMain(self):
+        """
+        Run the main game loop until a win, draw, or player exit occurs.
+        """
 
         RandNumber, winX, winO, Draw, Index, Restart, GameMode = self.GameStart(self.board)
 
@@ -441,6 +509,9 @@ class PlayingGame:
 
 
 def main():
+    """
+    Instantiate and start the tic-tac-toe game.
+    """
 
     game = PlayingGame()
     game.GameMain()
