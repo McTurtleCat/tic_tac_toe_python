@@ -38,152 +38,183 @@
     <button id="reset" type="button"> Reset </button>
 
   <script>
-    const Square = Object.freeze({ EMPTY: 0, X: 1, O: 2 });
-    const winningLines = [
-        [[0, 0], [0, 1], [0, 2]], [[1, 0], [1, 1], [1, 2]], 
-        [[2, 0], [2, 1], [2, 2]], [[0, 0], [1, 0], [2, 0]],
-        [[0, 1], [1, 1], [2, 1]], [[0, 2], [1, 2], [2, 2]],
-        [[0, 0], [1, 1], [2, 2]], [[0, 2], [1, 1], [2, 0]]
-    ];
-
-    class Board {
-      constructor() {
-        this.reset();
-      }
-
-      reset() {
-        this.squares = Array(9).fill(Square.EMPTY);
-      }
-
-      toIndex(row, column) {
-        return row * 3 + column;
-      }
-
-      getSquare(row, column) {
-        return this.squares[this.toIndex(row, column)];
-      }
-
-      setSquare(row, column, squareState) {
-        this.squares[this.toIndex(row, column)] = squareState;
-      }
-
-      hasWin(squareState) {
-        return winningLines.some(line =>
-          line.every(([row, column]) => this.getSquare(row, column) === squareState)
-        );
-      }
-
-      isDraw() {
-        return this.squares.every(squareState => squareState !== Square.EMPTY);
-      }
-
-      getEmptyCoordinates() {
-        const emptyCoordinates = [];
-        for (let row = 0; row < 3; row++) {
-          for (let column = 0; column < 3; column++) {
-            if (this.getSquare(row, column) === Square.EMPTY) {
-              emptyCoordinates.push([row, column]);
-            }
-          }
-        }
-        return emptyCoordinates;
-      }
-    }
-
     
-    class Game {
-      constructor() {
-        this.board = new Board();
-        this.boardElement = document.getElementById("board");
-        this.statusElement = document.getElementById("status");
-        this.modeSelectElement = document.getElementById("mode");
-        this.resetButtonElement = document.getElementById("reset");
-        this.computerMoveTimer = null;
+// Enum-like object representing the possible states of a single board square
+const Square = Object.freeze({ EMPTY: 0, X: 1, O: 2 });
 
-        this.modeSelectElement.onchange = () => this.startGame();
-        this.resetButtonElement.onclick = () => this.startGame();
-        this.startGame();
-      }
+// All 8 possible winning combinations (3 rows, 3 columns, 2 diagonals) as [row, col] pairs
+const winningLines = [
+  [[0, 0], [0, 1], [0, 2]], [[1, 0], [1, 1], [1, 2]], // Rows
+  [[2, 0], [2, 1], [2, 2]], [[0, 0], [1, 0], [2, 0]], // Bottom row & Left column
+  [[0, 1], [1, 1], [2, 1]], [[0, 2], [1, 2], [2, 2]], // Middle & Right columns
+  [[0, 0], [1, 1], [2, 2]], [[0, 2], [1, 1], [2, 0]]  // Diagonals
+];
 
-      
-      startGame() {
-        clearTimeout(this.computerMoveTimer);
-        this.board.reset();
-        this.gameMode = 1;
-        this.currentPlayer = Math.random() < 0.5 ? Square.X : Square.O;
-        this.isGameOver = false;
-        this.statusElement.textContent = `It is ${this.toSymbol(this.currentPlayer)}'s turn`;
-        this.renderBoard();
-        this.scheduleComputerMove();
-      }
+/**
+ * Manages the state and logic of the 3x3 Tic-Tac-Toe grid.
+ */
+class Board {
+  constructor() {
+    this.reset();
+  }
 
-      
-      toSymbol(squareState) {
-        return squareState === Square.X ? "X" : squareState === Square.O ? "O" : "";
-      }
+  // Initializes or clears the 9 squares to an EMPTY state
+  reset() {
+    this.squares = Array(9).fill(Square.EMPTY);
+  }
 
-      
-      isHumanTurn() {
-        if (this.isGameOver) return false;
-        if (this.gameMode === 1) return true;
-        if (this.gameMode === 2) return this.currentPlayer === Square.X;
-        return false;
-      }
+  // Converts 2D (row, column) coordinates into a 1D array index (0–8)
+  toIndex(row, column) {
+    return row * 3 + column;
+  }
 
-      
-      makeMove(row, column) {
-        if (this.isGameOver || this.board.getSquare(row, column) !== Square.EMPTY) return;
-        this.board.setSquare(row, column, this.currentPlayer);
+  // Retrieves the state (EMPTY, X, or O) at the given coordinates
+  getSquare(row, column) {
+    return this.squares[this.toIndex(row, column)];
+  }
 
-        if (this.board.hasWin(this.currentPlayer)) {
-          this.isGameOver = true;
-          this.statusElement.textContent = `Player ${this.toSymbol(this.currentPlayer)} has won`;
-        } else if (this.board.isDraw()) {
-          this.isGameOver = true;
-          this.statusElement.textContent = "The game is a draw";
-        } else {
-          this.currentPlayer = this.currentPlayer === Square.X ? Square.O : Square.X;
-          this.statusElement.textContent = `It is ${this.toSymbol(this.currentPlayer)}'s turn`;
-        }
+  // Updates the state at the given coordinates
+  setSquare(row, column, squareState) {
+    this.squares[this.toIndex(row, column)] = squareState;
+  }
 
-        this.renderBoard();
-        this.scheduleComputerMove();
-      }
+  // Checks if the specified player has occupied all squares in any winning line
+  hasWin(squareState) {
+    return winningLines.some(line =>
+      line.every(([row, column]) => this.getSquare(row, column) === squareState)
+    );
+  }
 
-      
-      scheduleComputerMove() {
-        clearTimeout(this.computerMoveTimer);
-        if (this.isGameOver || this.isHumanTurn()) return;
-        this.computerMoveTimer = setTimeout(() => {
-          const emptyCoordinates = this.board.getEmptyCoordinates();
-          if (!emptyCoordinates.length) return;
-          const randomIndex = Math.floor(Math.random() * emptyCoordinates.length);
-          const [row, column] = emptyCoordinates[randomIndex];
-          this.makeMove(row, column);
-        }, 300);
-      }
+  // Checks if all squares are filled (assuming no winner has been found yet)
+  isDraw() {
+    return this.squares.every(squareState => squareState !== Square.EMPTY);
+  }
 
-      
-      renderBoard() {
-        this.boardElement.innerHTML = "";
-        const allowHumanClicks = this.isHumanTurn();
-        for (let row = 0; row < 3; row++) {
-          for (let column = 0; column < 3; column++) {
-            const squareState = this.board.getSquare(row, column);
-            const cellButton = document.createElement("button");
-            cellButton.type = "button";
-            cellButton.className = "cell";
-            cellButton.textContent = this.toSymbol(squareState);
-            cellButton.disabled = !allowHumanClicks || squareState !== Square.EMPTY;
-            cellButton.onclick = () => this.makeMove(row, column);
-            this.boardElement.appendChild(cellButton);
-          }
+  // Returns an array of [row, column] pairs for all currently unoccupied squares
+  getEmptyCoordinates() {
+    const emptyCoordinates = [];
+    for (let row = 0; row < 3; row++) {
+      for (let column = 0; column < 3; column++) {
+        if (this.getSquare(row, column) === Square.EMPTY) {
+          emptyCoordinates.push([row, column]);
         }
       }
     }
+    return emptyCoordinates;
+  }
+}
 
-    new Game();
-  
+/**
+ * Controls game flow, DOM updates, user interactions, and AI moves.
+ */
+class Game {
+  constructor() {
+    this.board = new Board();
+
+    // Cache references to required HTML elements
+    this.boardElement = document.getElementById("board");
+    this.statusElement = document.getElementById("status");
+    this.modeSelectElement = document.getElementById("mode");
+    this.resetButtonElement = document.getElementById("reset");
+    this.computerMoveTimer = null;
+
+    // Attach event listeners to restart the game when mode changes or reset is clicked
+    this.modeSelectElement.onchange = () => this.startGame();
+    this.resetButtonElement.onclick = () => this.startGame();
+
+    // Begin the initial game
+    this.startGame();
+  }
+
+  // Resets the board, picks a random starting player, and updates the UI
+  startGame() {
+    clearTimeout(this.computerMoveTimer);
+    this.board.reset();
+    this.gameMode = 1; // Note: Currently hardcoded to 1 (Player vs. Player)
+    this.currentPlayer = Math.random() < 0.5 ? Square.X : Square.O;
+    this.isGameOver = false;
+    this.statusElement.textContent = `It is ${this.toSymbol(this.currentPlayer)}'s turn`;
+    this.renderBoard();
+    this.scheduleComputerMove();
+  }
+
+  // Converts a numeric square state into its display character ("X", "O", or "")
+  toSymbol(squareState) {
+    return squareState === Square.X ? "X" : squareState === Square.O ? "O" : "";
+  }
+
+  // Determines whether the current turn belongs to a human player based on game mode
+  isHumanTurn() {
+    if (this.isGameOver) return false;
+    if (this.gameMode === 1) return true; // Mode 1: Both X and O are human
+    if (this.gameMode === 2) return this.currentPlayer === Square.X; // Mode 2: Only X is human
+    return false;
+  }
+
+  // Processes a move at (row, column), checks win/draw conditions, and switches turns
+  makeMove(row, column) {
+    // Ignore clicks if the game is over or the target square is already taken
+    if (this.isGameOver || this.board.getSquare(row, column) !== Square.EMPTY) return;
+
+    this.board.setSquare(row, column, this.currentPlayer);
+
+    // Check for win, draw, or advance to the next player's turn
+    if (this.board.hasWin(this.currentPlayer)) {
+      this.isGameOver = true;
+      this.statusElement.textContent = `Player ${this.toSymbol(this.currentPlayer)} has won`;
+    } else if (this.board.isDraw()) {
+      this.isGameOver = true;
+      this.statusElement.textContent = "The game is a draw";
+    } else {
+      this.currentPlayer = this.currentPlayer === Square.X ? Square.O : Square.X;
+      this.statusElement.textContent = `It is ${this.toSymbol(this.currentPlayer)}'s turn`;
+    }
+
+    this.renderBoard();
+    this.scheduleComputerMove();
+  }
+
+  // Triggers a random AI move after a 300ms delay if it is the computer's turn
+  scheduleComputerMove() {
+    clearTimeout(this.computerMoveTimer);
+    if (this.isGameOver || this.isHumanTurn()) return;
+
+    this.computerMoveTimer = setTimeout(() => {
+      const emptyCoordinates = this.board.getEmptyCoordinates();
+      if (!emptyCoordinates.length) return;
+
+      const randomIndex = Math.floor(Math.random() * emptyCoordinates.length);
+      const [row, column] = emptyCoordinates[randomIndex];
+      this.makeMove(row, column);
+    }, 300);
+  }
+
+  // Rebuilds the 3x3 grid of HTML buttons to reflect the current board state
+  renderBoard() {
+    this.boardElement.innerHTML = "";
+    const allowHumanClicks = this.isHumanTurn();
+
+    for (let row = 0; row < 3; row++) {
+      for (let column = 0; column < 3; column++) {
+        const squareState = this.board.getSquare(row, column);
+        const cellButton = document.createElement("button");
+        cellButton.type = "button";
+        cellButton.className = "cell";
+        cellButton.textContent = this.toSymbol(squareState);
+        
+        // Disable button if it's the AI's turn or the square is already occupied
+        cellButton.disabled = !allowHumanClicks || squareState !== Square.EMPTY;
+        cellButton.onclick = () => this.makeMove(row, column);
+        
+        this.boardElement.appendChild(cellButton);
+      }
+    }
+  }
+}
+
+// Instantiate and start the game
+new Game();
+
   </script>
 </body>
 </html>
