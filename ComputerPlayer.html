@@ -22,6 +22,166 @@
 
     </nav>
 
+    
+    <div id="mode">
+
+        <h1> Player vs Computer</h1>
+    
+    </div>
+    
+    <div id="status"> </div>
+    <div id="board" class="board"> </div>
+    <button id="reset" type="button"> Reset </button>
+
+  <script>
+    const Square = Object.freeze({ EMPTY: 0, X: 1, O: 2 });
+    const winningLines = [
+        [[0, 0], [0, 1], [0, 2]], [[1, 0], [1, 1], [1, 2]], 
+        [[2, 0], [2, 1], [2, 2]], [[0, 0], [1, 0], [2, 0]],
+        [[0, 1], [1, 1], [2, 1]], [[0, 2], [1, 2], [2, 2]],
+        [[0, 0], [1, 1], [2, 2]], [[0, 2], [1, 1], [2, 0]]
+    ];
+
+    class Board {
+      constructor() {
+        this.reset();
+      }
+
+      reset() {
+        this.squares = Array(9).fill(Square.EMPTY);
+      }
+
+      toIndex(row, column) {
+        return row * 3 + column;
+      }
+
+      getSquare(row, column) {
+        return this.squares[this.toIndex(row, column)];
+      }
+
+      setSquare(row, column, squareState) {
+        this.squares[this.toIndex(row, column)] = squareState;
+      }
+
+      hasWin(squareState) {
+        return winningLines.some(line =>
+          line.every(([row, column]) => this.getSquare(row, column) === squareState)
+        );
+      }
+
+      isDraw() {
+        return this.squares.every(squareState => squareState !== Square.EMPTY);
+      }
+
+      getEmptyCoordinates() {
+        const emptyCoordinates = [];
+        for (let row = 0; row < 3; row++) {
+          for (let column = 0; column < 3; column++) {
+            if (this.getSquare(row, column) === Square.EMPTY) {
+              emptyCoordinates.push([row, column]);
+            }
+          }
+        }
+        return emptyCoordinates;
+      }
+    }
+
+    
+    class Game {
+      constructor() {
+        this.board = new Board();
+        this.boardElement = document.getElementById("board");
+        this.statusElement = document.getElementById("status");
+        this.modeSelectElement = document.getElementById("mode");
+        this.resetButtonElement = document.getElementById("reset");
+        this.computerMoveTimer = null;
+
+        this.modeSelectElement.onchange = () => this.startGame();
+        this.resetButtonElement.onclick = () => this.startGame();
+        this.startGame();
+      }
+
+      
+      startGame() {
+        clearTimeout(this.computerMoveTimer);
+        this.board.reset();
+        this.gameMode = 2;
+        this.currentPlayer = Math.random() < 0.5 ? Square.X : Square.O;
+        this.isGameOver = false;
+        this.statusElement.textContent = `It is ${this.toSymbol(this.currentPlayer)}'s turn`;
+        this.renderBoard();
+        this.scheduleComputerMove();
+      }
+
+      
+      toSymbol(squareState) {
+        return squareState === Square.X ? "X" : squareState === Square.O ? "O" : "";
+      }
+
+      
+      isHumanTurn() {
+        if (this.isGameOver) return false;
+        if (this.gameMode === 1) return true;
+        if (this.gameMode === 2) return this.currentPlayer === Square.X;
+        return false;
+      }
+
+      
+      makeMove(row, column) {
+        if (this.isGameOver || this.board.getSquare(row, column) !== Square.EMPTY) return;
+        this.board.setSquare(row, column, this.currentPlayer);
+
+        if (this.board.hasWin(this.currentPlayer)) {
+          this.isGameOver = true;
+          this.statusElement.textContent = `Player ${this.toSymbol(this.currentPlayer)} has won`;
+        } else if (this.board.isDraw()) {
+          this.isGameOver = true;
+          this.statusElement.textContent = "The game is a draw";
+        } else {
+          this.currentPlayer = this.currentPlayer === Square.X ? Square.O : Square.X;
+          this.statusElement.textContent = `It is ${this.toSymbol(this.currentPlayer)}'s turn`;
+        }
+
+        this.renderBoard();
+        this.scheduleComputerMove();
+      }
+
+      
+      scheduleComputerMove() {
+        clearTimeout(this.computerMoveTimer);
+        if (this.isGameOver || this.isHumanTurn()) return;
+        this.computerMoveTimer = setTimeout(() => {
+          const emptyCoordinates = this.board.getEmptyCoordinates();
+          if (!emptyCoordinates.length) return;
+          const randomIndex = Math.floor(Math.random() * emptyCoordinates.length);
+          const [row, column] = emptyCoordinates[randomIndex];
+          this.makeMove(row, column);
+        }, 300);
+      }
+
+      
+      renderBoard() {
+        this.boardElement.innerHTML = "";
+        const allowHumanClicks = this.isHumanTurn();
+        for (let row = 0; row < 3; row++) {
+          for (let column = 0; column < 3; column++) {
+            const squareState = this.board.getSquare(row, column);
+            const cellButton = document.createElement("button");
+            cellButton.type = "button";
+            cellButton.className = "cell";
+            cellButton.textContent = this.toSymbol(squareState);
+            cellButton.disabled = !allowHumanClicks || squareState !== Square.EMPTY;
+            cellButton.onclick = () => this.makeMove(row, column);
+            this.boardElement.appendChild(cellButton);
+          }
+        }
+      }
+    }
+
+    new Game();
+  
+  </script>
+
 </body>
 
 </html>

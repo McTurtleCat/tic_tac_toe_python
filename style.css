@@ -1,7 +1,12 @@
+* {
+    box-sizing: border-box;
+}
+
 body {
     background-color: aquamarine;
     margin: 0;
     padding: 0;
+    font-family: sans-serif;
 }
 
 h2, p {
@@ -40,43 +45,57 @@ header {
     text-align: center;
 }
 
-div {
-    display: inline-block;
-    background-color: #D20A2E;
-    margin: 5%;
+
+
+/* Tic-Tac-Toe overrides */
+
+#mode, #reset {
+    font-size: 1.35rem;
+    padding: 10px 16px;
+    cursor: pointer;
+}
+
+div#status {
+    display: block;
+    background-color: transparent;
+    margin: 6px auto 12px;
+    border-radius: 0;
+    padding-bottom: 0;
+    text-align: center;
+    font-size: 1.3rem;
+    font-weight: 600;
+}
+
+div.board {
+    width: min(75vw, 75vh, 800px);
+    height: min(75vw, 75vh, 800px);
+    margin: 0 auto 24px;
+    background-color: transparent;
+    border-radius: 0;
+    padding-bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 12px;
+}
+
+button.cell {
+    font-size: clamp(2.5rem, 10vw, 6.5rem);
+    cursor: pointer;
     border-radius: 20px;
-    padding-bottom: 15px;
 }
 
-div h2, div p {
-    margin: 2%;
-    padding-top: 1%;
+#reset{
+    margin-left: 47%;
+    color: lawngreen;
+    background-color: black;
 }
 
-div h2 {
-    font-size: 200%;
+h1{
+    text-align: center;
+    color: hotpink;
 }
 
-div p {
-    font-size: 120%;
-}
-
-div ul {
-    list-style-type: none;
-    padding: 0;
-    margin: 2%;
-}
-
-div a {
-    display: inline-block;
-    padding: 8px 16px;
-    background-color: #355E3B;
-    color: white;
-    text-decoration: none;
-    font-weight: bold;
-    border-radius: 10px;
-}
-
-div a:hover {
-    background-color: #06402B;
+#status{
+    color: blue;
 }
