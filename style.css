@@ -51,6 +51,11 @@ header {
     font-size: 400%;
 }
 
+footer{
+    color:white;
+    text-align: center;
+}
+
 
 
 /* Tic-Tac-Toe overrides */
