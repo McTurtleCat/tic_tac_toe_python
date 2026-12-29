@@ -105,7 +105,7 @@ class Board {
 }
 
 /**
- * Controls game flow, DOM updates, user interactions, and AI moves.
+ * Controls game flow, DOM updates, user interactions, and Computer moves.
  */
 class Game {
   constructor() {
@@ -174,7 +174,7 @@ class Game {
     this.scheduleComputerMove();
   }
 
-  // Triggers a random AI move after a 300ms delay if it is the computer's turn
+  // Triggers a random Computer move after a 1000ms delay if it is the computer's turn
   scheduleComputerMove() {
     clearTimeout(this.computerMoveTimer);
     if (this.isGameOver || this.isHumanTurn()) return;
@@ -186,7 +186,7 @@ class Game {
       const randomIndex = Math.floor(Math.random() * emptyCoordinates.length);
       const [row, column] = emptyCoordinates[randomIndex];
       this.makeMove(row, column);
-    }, 300);
+    }, 1000);
   }
 
   // Rebuilds the 3x3 grid of HTML buttons to reflect the current board state
@@ -194,15 +194,24 @@ class Game {
     this.boardElement.innerHTML = "";
     const allowHumanClicks = this.isHumanTurn();
 
-    for (let row = 0; row < 3; row++) {
-      for (let column = 0; column < 3; column++) {
-        const squareState = this.board.getSquare(row, column);
-        const cellButton = document.createElement("button");
-        cellButton.type = "button";
-        cellButton.className = "cell";
-        cellButton.textContent = this.toSymbol(squareState);
+  for (let row = 0; row < 3; row++) {
+  for (let column = 0; column < 3; column++) {
+    const squareState = this.board.getSquare(row, column);
+    const symbol = this.toSymbol(squareState);
+    const cellButton = document.createElement("button");
+    
+    cellButton.type = "button";
+    cellButton.className = "cell";
+    cellButton.textContent = symbol;
+
+    if (symbol === "X") {
+      cellButton.id = "x-cell";
+    } else if (symbol === "O") {
+      cellButton.id = "o-cell";
+    }
+
         
-        // Disable button if it's the AI's turn or the square is already occupied
+        // Disable button if it's the Computer's turn or the square is already occupied
         cellButton.disabled = !allowHumanClicks || squareState !== Square.EMPTY;
         cellButton.onclick = () => this.makeMove(row, column);
         

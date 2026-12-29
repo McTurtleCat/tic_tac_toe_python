@@ -8,46 +8,59 @@
 
     <style>
 
-            div {
-    display: inline-block;
-    background-color: #D20A2E;
-    margin: 5%;
-    border-radius: 20px;
-    padding-bottom: 15px;
-}
+        div {
+            display: inline-block;
+            background-color: grey;
+            margin: 5%;
+            border-radius: 20px;
+            padding-bottom: 15px;
+        }
 
-div h2, div p {
-    margin: 2%;
-    padding-top: 1%;
-}
+        div h2, div p {
+            margin: 2%;
+            padding-top: 1%;
+        }
 
-div h2 {
-    font-size: 200%;
-}
+        div h2 {
+            font-size: 200%;
+        }
 
-div p {
-    font-size: 120%;
-}
+        div p {
+            font-size: 120%;
+        }
 
-div ul {
-    list-style-type: none;
-    padding: 0;
-    margin: 2%;
-}
+        div ul {
+            list-style-type: none;
+            padding: 0;
+            margin: 2%;
+        }
 
-div a {
-    display: inline-block;
-    padding: 8px 16px;
-    background-color: #355E3B;
-    color: white;
-    text-decoration: none;
-    font-weight: bold;
-    border-radius: 10px;
-}
+        div a {
+            display: inline-block;
+            padding: 20px 40px;
+            background-color: #355E3B;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 10px;
+            font-size: 40px;
+        }
 
-div a:hover {
-    background-color: #06402B;
-}
+        div a:hover {
+            background-color: #06402B;
+        }
+
+        article{
+            width: 320px;
+            padding: 24px;
+            border: 10px solid black;
+            margin-bottom: 24px;
+            width: min(1000px, 90vw);
+            height: min(200px, 90vw);
+            margin-left: 20%;
+            margin-top: 50px;
+        }
+
 
     </style>
 
@@ -64,7 +77,11 @@ div a:hover {
         </ul>
     </nav>
 
-    <header><strong>Tic Tac Toe Game</strong></header>
+        <article> 
+
+                 <header> <strong>Tic Tac Toe Game</strong> </header>
+
+        </article>
 
     <div>
         <h2>Player vs Player</h2>
@@ -75,7 +92,7 @@ div a:hover {
             If all nine squares fill up without a winner, the match ends in a tie.
         </p>
         <ul>
-            <li><a href="PlayerPlayer.html">Player vs Player page</a></li>
+            <li><a href="PlayerPlayer.html">Play</a></li>
         </ul>
     </div>
 
@@ -89,7 +106,7 @@ div a:hover {
             This is great for beginners (and testing), as it lets new players practice spotting forks and lines without getting locked into draws every round.
         </p>
         <ul>
-            <li><a href="ComputerPlayer.html">Player vs Player page</a></li>
+            <li><a href="ComputerPlayer.html">Play</a></li>
         </ul>
     </div>
 
@@ -102,7 +119,7 @@ div a:hover {
             win-and-block rules. Spectator mode is a popular way to test game code, and can be used to run fast simulations to see win-rate statistics across hundreds of rounds.
         </p>
         <ul>
-            <li><a href="ComputerComputer.html">Player vs Player page</a></li>
+            <li><a href="ComputerComputer.html">Play</a></li>
         </ul>
     </div>
 
